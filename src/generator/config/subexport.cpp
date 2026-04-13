@@ -945,16 +945,21 @@ std::string proxyToSurge(std::vector<Proxy> &nodes, const std::string &base_conf
         case ProxyType::Hysteria2:
             if(surge_ver < 4)
                 continue;
-            proxy = "hysteria, " + hostname + ", " + port + ", password=" + password;
+            proxy = "hysteria2, " + hostname + ", " + port + ", password=" + password;
             if(x.DownSpeed)
-                proxy += ", download-bandwidth=" + x.DownSpeed;
-            
+                proxy += ", download-bandwidth=" + std::to_string(x.DownSpeed);
+            if(!x.Ports.empty() && x.Ports != port)
+                proxy += ", port-hopping=\"" + replaceAllDistinct(x.Ports, ",", ";") + "\"";
+            if(x.HopInterval)
+                proxy += ", port-hopping-interval=" + std::to_string(x.HopInterval);
             if(!scv.is_undef())
-                proxy += ",skip-cert-verify=" + std::string(scv.get() ? "true" : "false");
+                proxy += ", skip-cert-verify=" + std::string(scv.get() ? "true" : "false");
             if(!x.Fingerprint.empty())
-                proxy += ",server-cert-fingerprint-sha256=" + x.Fingerprint;
+                proxy += ", server-cert-fingerprint-sha256=" + x.Fingerprint;
             if(!x.SNI.empty())
-                proxy += ",sni=" + x.SNI;
+                proxy += ", sni=" + x.SNI;
+            if(x.OBFS == "salamander" && !x.OBFSParam.empty())
+                proxy += ", salamander-password=" + x.OBFSParam;
             break;
         default:
             continue;
